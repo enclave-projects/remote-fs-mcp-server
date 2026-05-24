@@ -1,0 +1,66 @@
+{
+  "name": "remote-fs-mcp-server",
+  "version": "2.3.0",
+  "description": "Hardened SSH MCP server — file system, execution, SFTP, sudo, systemd, cron, packages, Docker, Git, network diagnostics",
+  "main": "dist/index.js",
+  "bin": {
+    "remote-fs-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "clean": "rimraf dist || rm -rf dist",
+    "test": "npm run build && node --test tests/utils.test.mjs tests/path-guard.test.mjs tests/host-key.test.mjs tests/format.test.mjs tests/cursor.test.mjs tests/error-enricher.test.mjs tests/metrics.test.mjs tests/redact.test.mjs tests/retry.test.mjs tests/audit-log.test.mjs",
+    "test:integration": "npm run build && node --test tests/integration-ssh.test.mjs",
+    "evals": "node evals/run.mjs --list",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.4.0",
+    "ssh2": "^1.16.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.0.0",
+    "@types/ssh2": "^1.15.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enclave-projects/remote-fs-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/enclave-projects/remote-fs-mcp-server/issues"
+  },
+  "homepage": "https://github.com/enclave-projects/remote-fs-mcp-server#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ssh",
+    "sftp",
+    "remote-server",
+    "devops",
+    "claude",
+    "cursor",
+    "kiro",
+    "llm-tools",
+    "docker",
+    "systemd"
+  ],
+  "license": "MIT"
+}

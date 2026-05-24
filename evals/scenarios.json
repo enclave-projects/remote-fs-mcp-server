@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "comment": "Realistic LLM scenarios. Each scenario lists the 'oracle' tool sequence for a typical task. The eval runner counts bytes returned by each tool, summing per-scenario byte cost. Lower is better.",
+  "scenarios": [
+    {
+      "id": "deploy-static-site",
+      "title": "Deploy a static site to nginx",
+      "description": "Upload ./dist to /var/www/app, write nginx config, reload.",
+      "oracle": [
+        { "tool": "deploy_static_site", "args": { "localDir": "./dist", "remoteRoot": "/var/www/app", "nginxSite": { "serverName": "app.example.com", "port": 80, "configPath": "/etc/nginx/sites-available/app", "enableLink": "/etc/nginx/sites-enabled/app" } } }
+      ]
+    },
+    {
+      "id": "diagnose-502",
+      "title": "Diagnose a 502 from nginx",
+      "description": "Tail nginx error log, check upstream health, list listening ports.",
+      "oracle": [
+        { "tool": "exec_tail", "args": { "path": "/var/log/nginx/error.log", "lines": 50 } },
+        { "tool": "net_listen_ports", "args": { "protocol": "tcp" } },
+        { "tool": "net_curl", "args": { "url": "http://127.0.0.1:3000/healthz" } }
+      ]
+    },
+    {
+      "id": "deploy-compose",
+      "title": "Deploy a docker-compose stack",
+      "description": "Push compose.yml + .env, pull images, up -d, check status.",
+      "oracle": [
+        { "tool": "deploy_compose", "args": { "localComposeFile": "./compose.yml", "remoteWorkdir": "/srv/app", "envFile": "./prod.env", "pull": true } }
+      ]
+    },
+    {
+      "id": "git-pull-deploy",
+      "title": "Pull latest code and restart service",
+      "description": "git pull origin main → npm run build → systemctl restart myapp.",
+      "oracle": [
+        { "tool": "git_pull_and_restart", "args": { "repoDir": "/srv/myapp", "branch": "main", "buildCmd": "npm ci && npm run build", "service": "myapp" } }
+      ]
+    },
+    {
+      "id": "investigate-disk",
+      "title": "Investigate full disk",
+      "description": "Run df, find largest files in /var.",
+      "oracle": [
+        { "tool": "fs_disk_usage", "args": { "path": "/" } },
+        { "tool": "fs_find", "args": { "path": "/var", "size": "+100M", "limit": 50 } }
+      ]
+    },
+    {
+      "id": "container-debug",
+      "title": "Debug a container",
+      "description": "ps, logs, inspect, exec a quick check.",
+      "oracle": [
+        { "tool": "docker_ps", "args": { "all": true } },
+        { "tool": "docker_logs", "args": { "container": "myapp", "lines": 100 } },
+        { "tool": "docker_inspect", "args": { "target": "myapp", "format": "summary" } },
+        { "tool": "docker_exec", "args": { "container": "myapp", "command": "ls -la /app" } }
+      ]
+    },
+    {
+      "id": "rotate-credential",
+      "title": "Replace a secret in an env file",
+      "description": "Read .env, modify in place, restart service.",
+      "oracle": [
+        { "tool": "fs_read", "args": { "path": "/srv/app/.env" } },
+        { "tool": "fs_write", "args": { "path": "/srv/app/.env", "content": "..." } },
+        { "tool": "restart_app", "args": { "service": "app" } }
+      ]
+    },
+    {
+      "id": "review-config-drift",
+      "title": "Detect config drift",
+      "description": "git status on /etc/nginx (configured as a repo), git diff if dirty.",
+      "oracle": [
+        { "tool": "git_status", "args": { "repoDir": "/etc/nginx" } },
+        { "tool": "git_diff", "args": { "repoDir": "/etc/nginx", "mode": "unstaged" } }
+      ]
+    },
+    {
+      "id": "watch-deploy",
+      "title": "Watch logs during a deploy",
+      "description": "Follow application log for 30s while deploy is happening.",
+      "oracle": [
+        { "tool": "exec_tail_follow", "args": { "path": "/var/log/myapp/app.log", "durationMs": 30000, "initialLines": 50 } }
+      ]
+    },
+    {
+      "id": "system-overview",
+      "title": "Survey a freshly-connected host",
+      "description": "Get capabilities, disk, recent logins, listening services.",
+      "oracle": [
+        { "tool": "mcp_capabilities", "args": {} },
+        { "tool": "fs_disk_usage", "args": { "path": "/" } },
+        { "tool": "exec_sysinfo", "args": {} },
+        { "tool": "net_listen_ports", "args": { "protocol": "both" } }
+      ]
+    }
+  ]
+}
